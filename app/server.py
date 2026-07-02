@@ -28,6 +28,7 @@ DATA_DIR = Path(os.environ.get("APP_DATA_DIR", BASE_DIR / "data")).resolve()
 UPLOAD_DIR = DATA_DIR / "uploads"
 DB_PATH = DATA_DIR / "app.db"
 SESSION_COOKIE = "mvp_session"
+DEFAULT_USER_PASSWORD = "changeme123"
 SESSIONS = {}
 
 
@@ -325,14 +326,6 @@ def seed(conn):
         """,
         ("admin", "系统管理员", "admin", hash_password("admin123"), now()),
     )
-    execute(
-        conn,
-        """
-        INSERT INTO users(username, display_name, role, status, password_hash, created_at)
-        VALUES (?, ?, ?, 'active', ?, ?)
-        """,
-        ("member", "项目部成员", "member", hash_password("member123"), now()),
-    )
 
     seed_category(conn, "industry", ["政企数字化", "交通出行", "能源充电", "园区治理", "教育培训", "通用"])
     seed_category(
@@ -380,7 +373,7 @@ def seed(conn):
             "项目复盘模板",
             "对外材料检查表",
             "原型说明模板",
-            "流程图 / 架构图示例或规范",
+            "流程图 / 架构图模板或规范",
         ],
     )
     seed_category(
@@ -414,8 +407,8 @@ def seed(conn):
             "先完成资料上传、项目资料包、模板库和后台字典维护的基础闭环。",
             "2026-06",
             "项目部",
-            "工作方法,知识沉淀,MVP",
-            "MVP 阶段重点验证资料沉淀流程，不进入复杂审批和全文检索。",
+            "工作方法,知识沉淀",
+            "重点围绕资料沉淀流程、模板管理和项目资料复用开展试运行。",
             admin_id,
             created,
             created,
@@ -453,9 +446,9 @@ def seed(conn):
             project_id,
             stage,
             industry,
-            "MVP 需求说明",
+            "需求说明",
             "本系统的背景、目标、范围、页面、流程、字段和部署要求。",
-            "需求描述,MVP,模板管理",
+            "需求描述,模板管理",
             upload_info["file_name"],
             upload_info["file_path"],
             upload_info["file_size"],
@@ -473,7 +466,7 @@ def seed(conn):
         INSERT INTO material_versions(material_id, version_no, note, file_name, file_path, file_size, link, uploader_id, created_at)
         VALUES (?, '1.0', ?, ?, ?, ?, '', ?, ?)
         """,
-        (material_id, "初始需求文档", upload_info["file_name"], upload_info["file_path"], upload_info["file_size"], admin_id, created),
+        (material_id, "需求文档", upload_info["file_name"], upload_info["file_path"], upload_info["file_size"], admin_id, created),
     )
     template_path = UPLOAD_DIR / "seed" / "功能清单模板.md"
     template_path.parent.mkdir(parents=True, exist_ok=True)
@@ -510,15 +503,15 @@ def seed(conn):
         conn,
         """
         INSERT INTO template_versions(template_id, version_no, note, file_name, file_path, file_size, link, uploader_id, created_at)
-        VALUES (?, '1.0', '初始化模板', ?, ?, ?, '', ?, ?)
+        VALUES (?, '1.0', '模板文件', ?, ?, ?, '', ?, ?)
         """,
         (template_id, "功能清单模板.md", str(template_path.relative_to(DATA_DIR)), template_path.stat().st_size, admin_id, created),
     )
-    log_action(conn, admin_id, "初始化系统", "system", None, "创建默认用户、字典和示例资料")
+    log_action(conn, admin_id, "初始化系统", "system", None, "创建基础用户、字典和初始资料")
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ProjectKnowledgeMVP/0.1"
+    server_version = "ProjectKnowledge/0.1"
 
     def do_GET(self):
         self.route("GET")
@@ -563,6 +556,8 @@ class Handler(BaseHTTPRequestHandler):
         user = self.require_user()
         if method == "GET" and segments == ["api", "me"]:
             return self.send_json({"user": public_user(user)})
+        if method == "PUT" and segments == ["api", "profile"]:
+            return self.send_json({"user": update_profile(user, self.read_json())})
         if method == "GET" and segments == ["api", "catalogs"]:
             return self.send_json(get_catalogs())
         if method == "GET" and segments == ["api", "dashboard"]:
@@ -796,6 +791,7 @@ class Handler(BaseHTTPRequestHandler):
         data = target.read_bytes()
         self.send_response(HTTPStatus.OK)
         self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -1208,7 +1204,7 @@ def create_material(user, fields, files):
         """,
         (
             material_id,
-            fields.get("version_note", "初始版本"),
+            fields.get("version_note", "").strip(),
             (upload_info or {}).get("file_name"),
             (upload_info or {}).get("file_path"),
             (upload_info or {}).get("file_size"),
@@ -1416,7 +1412,7 @@ def create_template(user, fields, files):
         """,
         (
             template_id,
-            fields.get("version_note", "初始版本"),
+            fields.get("version_note", "").strip(),
             (upload_info or {}).get("file_name"),
             (upload_info or {}).get("file_path"),
             (upload_info or {}).get("file_size"),
@@ -1622,7 +1618,7 @@ def list_users():
 
 def create_user(actor, data):
     username = (data.get("username") or "").strip()
-    password = data.get("password") or "changeme123"
+    password = data.get("password") or DEFAULT_USER_PASSWORD
     if not username:
         raise HTTPError(HTTPStatus.BAD_REQUEST, "用户名不能为空")
     conn = db()
@@ -1653,6 +1649,11 @@ def update_user(actor, user_id, data):
     if not user:
         raise HTTPError(HTTPStatus.NOT_FOUND, "用户不存在")
     password = data.get("password")
+    role = data.get("role", user["role"])
+    status = data.get("status", user["status"])
+    if user["username"] == "admin":
+        role = "admin"
+        status = "active"
     if password:
         execute(
             conn,
@@ -1661,8 +1662,8 @@ def update_user(actor, user_id, data):
             """,
             (
                 (data.get("display_name") or user["display_name"]).strip(),
-                data.get("role", user["role"]),
-                data.get("status", user["status"]),
+                role,
+                status,
                 hash_password(password),
                 user_id,
             ),
@@ -1671,7 +1672,7 @@ def update_user(actor, user_id, data):
         execute(
             conn,
             "UPDATE users SET display_name = ?, role = ?, status = ? WHERE id = ?",
-            ((data.get("display_name") or user["display_name"]).strip(), data.get("role", user["role"]), data.get("status", user["status"]), user_id),
+            ((data.get("display_name") or user["display_name"]).strip(), role, status, user_id),
         )
     log_action(conn, actor["id"], "编辑用户", "user", user_id, user["username"])
     updated = query_one(conn, "SELECT id, username, display_name, role, status, created_at FROM users WHERE id = ?", (user_id,))
@@ -1679,8 +1680,45 @@ def update_user(actor, user_id, data):
     return updated
 
 
+def update_profile(actor, data):
+    display_name = (data.get("display_name") or "").strip()
+    current_password = data.get("current_password") or ""
+    new_password = data.get("new_password") or ""
+    confirm_password = data.get("confirm_password") or ""
+    if not display_name:
+        raise HTTPError(HTTPStatus.BAD_REQUEST, "显示名称不能为空")
+    if new_password and new_password != confirm_password:
+        raise HTTPError(HTTPStatus.BAD_REQUEST, "两次输入的新密码不一致")
+    if new_password and len(new_password) < 6:
+        raise HTTPError(HTTPStatus.BAD_REQUEST, "新密码至少需要 6 位")
+    conn = db()
+    user = query_one(conn, "SELECT * FROM users WHERE id = ?", (actor["id"],))
+    if not user:
+        conn.close()
+        raise HTTPError(HTTPStatus.NOT_FOUND, "用户不存在")
+    if new_password:
+        if not verify_password(current_password, user["password_hash"]):
+            conn.close()
+            raise HTTPError(HTTPStatus.BAD_REQUEST, "当前密码不正确")
+        execute(conn, "UPDATE users SET display_name = ?, password_hash = ? WHERE id = ?", (display_name, hash_password(new_password), actor["id"]))
+        log_action(conn, actor["id"], "修改个人资料", "user", actor["id"], "更新显示名称和密码")
+    else:
+        execute(conn, "UPDATE users SET display_name = ? WHERE id = ?", (display_name, actor["id"]))
+        log_action(conn, actor["id"], "修改个人资料", "user", actor["id"], "更新显示名称")
+    updated = query_one(conn, "SELECT * FROM users WHERE id = ?", (actor["id"],))
+    conn.close()
+    return public_user(updated)
+
+
 def set_user_status(actor, user_id, status):
     conn = db()
+    user = query_one(conn, "SELECT * FROM users WHERE id = ?", (user_id,))
+    if not user:
+        conn.close()
+        raise HTTPError(HTTPStatus.NOT_FOUND, "用户不存在")
+    if user["username"] == "admin" and status != "active":
+        conn.close()
+        raise HTTPError(HTTPStatus.BAD_REQUEST, "初始管理员不能停用")
     execute(conn, "UPDATE users SET status = ? WHERE id = ?", (status, user_id))
     log_action(conn, actor["id"], "停用用户", "user", user_id, "")
     user = query_one(conn, "SELECT id, username, display_name, role, status, created_at FROM users WHERE id = ?", (user_id,))
@@ -1755,7 +1793,7 @@ def main():
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8000"))
     server = ThreadingHTTPServer((host, port), Handler)
-    print(f"Project Knowledge MVP running at http://{host}:{port}")
+    print(f"Project Knowledge running at http://{host}:{port}")
     server.serve_forever()
 
 

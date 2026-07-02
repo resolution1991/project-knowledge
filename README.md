@@ -1,6 +1,6 @@
 # 项目部知识沉淀与模板管理 Web 应用 MVP
 
-当前版本：`v0.0.1`
+当前版本：`v0.1.0`
 
 本项目是基于《项目部知识沉淀与模板管理 Web 应用需求描述》实现的首版 MVP，用于项目部内部资料、项目经验、标准模板和成果物的沉淀与复用。
 
@@ -35,7 +35,6 @@ http://127.0.0.1:8000
 默认账号：
 
 - 管理员：`admin` / `admin123`
-- 部门成员：`member` / `member123`
 
 ### Docker 部署
 
@@ -104,7 +103,7 @@ MVP 暂不做全文检索、在线编辑、复杂在线预览、审核流程、�
 
 ## English
 
-Current version: `v0.0.1`
+Current version: `v0.1.0`
 
 This project is the first MVP implementation of the Project Department Knowledge and Template Management Web Application. It is designed for internal use by a project department to collect, manage, and reuse project materials, project experience, standard templates, and deliverables.
 
@@ -137,7 +136,6 @@ http://127.0.0.1:8000
 Default accounts:
 
 - Administrator: `admin` / `admin123`
-- Member: `member` / `member123`
 
 ### Deploy With Docker
 

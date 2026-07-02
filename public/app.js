@@ -13,15 +13,37 @@ const state = {
   dictionaryType: "industry",
 };
 
+const DEFAULT_USER_PASSWORD = "changeme123";
+
 const navItems = [
-  ["home", "首", "首页"],
-  ["materials", "资", "资料库"],
-  ["projects", "项", "项目库"],
-  ["templates", "模", "模板库"],
-  ["favorites", "藏", "我的收藏"],
-  ["uploads", "传", "我的上传"],
-  ["admin", "管", "后台管理"],
+  ["home", "home", "首页"],
+  ["materials", "file-text", "资料库"],
+  ["projects", "briefcase", "项目库"],
+  ["templates", "template", "模板库"],
+  ["favorites", "star", "我的收藏"],
+  ["uploads", "cloud-upload", "我的上传"],
+  ["admin", "settings", "后台管理"],
 ];
+
+const iconPaths = {
+  home: '<path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-7h5v7" />',
+  "file-text": '<path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5" /><path d="M9 13h6" /><path d="M9 17h6" /><path d="M9 9h2" />',
+  briefcase: '<path d="M4 8h16v11H4z" /><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /><path d="M4 13h16" />',
+  template: '<path d="M4 4h16v16H4z" /><path d="M4 9h16" /><path d="M9 9v11" />',
+  star: '<path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6-5.4-2.84-5.4 2.84 1.03-6-4.36-4.25 6.03-.88z" />',
+  "cloud-upload": '<path d="M16.5 18H18a4 4 0 0 0 .43-7.98A6.5 6.5 0 0 0 6.16 8.3 4.5 4.5 0 0 0 6.5 18H8" /><path d="M12 12v8" /><path d="m8.5 15.5 3.5-3.5 3.5 3.5" />',
+  settings: '<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6l-.03.04a2 2 0 1 1-3.46 0l-.03-.04a1.7 1.7 0 0 0-1-.6 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1l-.04-.03a2 2 0 1 1 0-3.46L4 10.48a1.7 1.7 0 0 0 .6-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6l.03-.04a2 2 0 1 1 3.46 0l.03.04a1.7 1.7 0 0 0 1 .6 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.22.36.44.72.6 1l.04.03a2 2 0 1 1 0 3.46L20 13.52a1.7 1.7 0 0 0-.6 1Z" />',
+  user: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /><path d="M4 21a8 8 0 0 1 16 0" />',
+  folder: '<path d="M3 6h6l2 2h10v11H3z" />',
+  file: '<path d="M6 3h8l4 4v14H6z" /><path d="M14 3v5h5" />',
+  upload: '<path d="M12 16V4" /><path d="m7 9 5-5 5 5" /><path d="M5 20h14" />',
+  plus: '<path d="M12 5v14" /><path d="M5 12h14" />',
+  download: '<path d="M12 4v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" />',
+};
+
+function iconSvg(name, className = "ui-icon") {
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${iconPaths[name] || ""}</svg>`;
+}
 
 const dictLabels = {
   industry: "行业分类",
@@ -142,23 +164,18 @@ function renderLogin(error = "") {
       <div class="login-intro">
         <div class="brand-row"><span class="brand-mark">知</span><span>项目部知识库</span></div>
         <h1>把项目资料、模板和复盘沉淀成可复用资产</h1>
-        <p>面向项目部内部的 MVP 版本，先打通资料上传、项目资料包、模板下载、收藏评论、版本管理和基础后台配置。</p>
-        <div class="login-notes">
-          <strong>默认账号</strong><br />
-          管理员：admin / admin123<br />
-          部门成员：member / member123
-        </div>
+        <p>面向项目部内部，支持资料上传、项目资料包、模板下载、收藏评论、版本管理和基础后台配置。</p>
       </div>
       <div class="login-panel-wrap">
         <form class="login-panel" id="loginForm">
           <h2>登录系统</h2>
           <div class="field">
             <label for="username">用户名</label>
-            <input id="username" name="username" autocomplete="username" value="admin" />
+            <input id="username" name="username" autocomplete="username" />
           </div>
           <div class="field">
             <label for="password">密码</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" value="admin123" />
+            <input id="password" name="password" type="password" autocomplete="current-password" />
           </div>
           <button class="primary-btn" type="submit" style="width:100%">登录</button>
           ${error ? `<div class="error">${escapeHtml(error)}</div>` : ""}
@@ -198,14 +215,19 @@ function render() {
             .map(
               ([route, icon, label]) => `
                 <button data-route="${route}" class="${state.route === route ? "active" : ""}">
-                  <span class="nav-icon">${icon}</span><span>${label}</span>
+                  <span class="nav-icon">${iconSvg(icon)}</span><span>${label}</span>
                 </button>
               `,
             )
             .join("")}
         </nav>
+        <nav class="nav sidebar-bottom">
+          <button data-route="profile" class="${state.route === "profile" ? "active" : ""}">
+            <span class="nav-icon">${iconSvg("user")}</span><span>我的</span>
+          </button>
+        </nav>
         <div class="sidebar-foot">
-          v0.0.1
+          v0.1.0
         </div>
       </aside>
       <section class="content">
@@ -249,11 +271,97 @@ async function renderMain() {
     if (state.route === "templates") return renderTemplates(main);
     if (state.route === "favorites") return renderFavorites(main);
     if (state.route === "uploads") return renderUploads(main);
+    if (state.route === "profile") return renderProfile(main);
     if (state.route === "admin" && state.user.role === "admin") return renderAdmin(main);
     setRoute("home");
   } catch (err) {
     main.innerHTML = `<div class="empty danger-text">${escapeHtml(err.message)}</div>`;
   }
+}
+
+async function renderProfile(main) {
+  main.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1>我的</h1>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <section class="panel profile-card">
+        <div class="panel-head"><h2>账号资料</h2></div>
+        <div class="panel-body">
+          <form id="profileInfoForm" class="profile-form">
+            <div class="field">
+              <label>用户名</label>
+              <input value="${escapeHtml(state.user.username)}" disabled />
+            </div>
+            <div class="field">
+              <label>角色</label>
+              <input value="${state.user.role === "admin" ? "管理员" : "部门成员"}" disabled />
+            </div>
+            <div class="field wide">
+              <label>${fieldLabel("显示名称", true)}</label>
+              <input name="display_name" value="${escapeHtml(state.user.displayName)}" required />
+            </div>
+            <div class="row-actions">
+              <button class="primary-btn" type="submit">保存资料</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section class="panel profile-card">
+        <div class="panel-head"><h2>修改密码</h2></div>
+        <div class="panel-body">
+          <form id="profilePasswordForm" class="profile-form profile-password-form">
+            <div class="field">
+              <label>${fieldLabel("当前密码", true)}</label>
+              <input name="current_password" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="field">
+              <label>${fieldLabel("新密码", true)}</label>
+              <input name="new_password" type="password" autocomplete="new-password" required />
+            </div>
+            <div class="field">
+              <label>${fieldLabel("确认新密码", true)}</label>
+              <input name="confirm_password" type="password" autocomplete="new-password" required />
+            </div>
+            <div class="row-actions">
+              <button class="primary-btn" type="submit">修改密码</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  `;
+  main.querySelector("#profileInfoForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+    try {
+      const result = await api("/api/profile", { method: "PUT", body: JSON.stringify(payload) });
+      state.user = result.user;
+      toast("个人资料已保存");
+      render();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+  main.querySelector("#profilePasswordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+    payload.display_name = state.user.displayName;
+    if ((payload.new_password || payload.confirm_password) && payload.new_password !== payload.confirm_password) {
+      toast("两次输入的新密码不一致");
+      return;
+    }
+    try {
+      const result = await api("/api/profile", { method: "PUT", body: JSON.stringify(payload) });
+      state.user = result.user;
+      toast("密码已修改");
+      render();
+    } catch (err) {
+      toast(err.message);
+    }
+  });
 }
 
 async function renderHome(main) {
@@ -264,26 +372,21 @@ async function renderHome(main) {
         <h1>首页</h1>
         <p>最近更新、我的收藏、热门浏览和热门下载集中展示，便于快速进入复用场景。</p>
       </div>
-      <div class="actions">
-        <button class="primary-btn" data-open-material>上传资料</button>
-        <button class="secondary-btn" data-open-project>创建项目</button>
-        <button class="secondary-btn" data-open-template>上传模板</button>
-      </div>
     </div>
     <section class="stats-grid">
-      <div class="stat"><span>项目</span><strong>${data.stats.projects}</strong></div>
-      <div class="stat"><span>资料</span><strong>${data.stats.materials}</strong></div>
-      <div class="stat"><span>模板</span><strong>${data.stats.templates}</strong></div>
-      <div class="stat"><span>我的收藏</span><strong>${data.stats.favorites}</strong></div>
+      <div class="stat stat-project"><span class="stat-icon">${iconSvg("folder")}</span><div><span>项目</span><strong>${data.stats.projects}</strong></div></div>
+      <div class="stat stat-material"><span class="stat-icon">${iconSvg("file-text")}</span><div><span>资料</span><strong>${data.stats.materials}</strong></div></div>
+      <div class="stat stat-template"><span class="stat-icon">${iconSvg("template")}</span><div><span>模板</span><strong>${data.stats.templates}</strong></div></div>
+      <div class="stat stat-favorite"><span class="stat-icon">${iconSvg("star")}</span><div><span>我的收藏</span><strong>${data.stats.favorites}</strong></div></div>
     </section>
     <section class="dashboard-grid">
       <div class="panel">
         <div class="panel-head"><h2>快捷入口</h2></div>
         <div class="panel-body">
           <div class="quick-grid">
-            <button class="quick-btn" data-open-material><strong>上传资料</strong><span>沉淀方案、功能清单、流程图、会议纪要等资料。</span></button>
-            <button class="quick-btn" data-open-project><strong>创建项目</strong><span>按项目组织资料包，保留客户、阶段和复盘信息。</span></button>
-            <button class="quick-btn" data-open-template><strong>上传模板</strong><span>维护需求、方案、汇报、复盘等标准成果物模板。</span></button>
+            <button class="quick-btn" data-open-material><span class="quick-icon">${iconSvg("upload")}</span><strong>上传资料</strong><span>沉淀方案、功能清单、流程图、会议纪要等资料。</span></button>
+            <button class="quick-btn" data-open-project><span class="quick-icon">${iconSvg("plus")}</span><strong>创建项目</strong><span>按项目组织资料包，保留客户、阶段和复盘信息。</span></button>
+            <button class="quick-btn" data-open-template><span class="quick-icon">${iconSvg("upload")}</span><strong>上传模板</strong><span>维护需求、方案、汇报、复盘等标准成果物模板。</span></button>
           </div>
           ${listPanel("最近更新", data.recent, true)}
         </div>
@@ -311,9 +414,9 @@ async function renderHome(main) {
 
 function listPanel(title, items, showType = false) {
   return `
-    <div class="panel" style="border:0">
-      <div class="panel-head" style="padding-left:0;padding-right:0"><h2>${title}</h2></div>
-      <div>${listItems(items, showType)}</div>
+    <div class="embedded-list">
+      <div class="embedded-list-head"><h2>${title}</h2></div>
+      <div class="embedded-list-body">${listItems(items, showType)}</div>
     </div>
   `;
 }
@@ -389,7 +492,7 @@ async function renderMaterials(main) {
         <h1>资料库</h1>
         <p>管理独立资料和项目关联资料，支持结构化检索、下载、版本、评论和收藏。</p>
       </div>
-      <div class="actions"><button class="primary-btn" data-open-material>上传资料</button></div>
+      <div class="actions"><button class="primary-btn" data-open-material>${iconSvg("upload", "btn-icon")}<span>上传资料</span></button></div>
     </div>
     ${materialFilterHtml(filter)}
     <div class="table-wrap">${materialsTable(data.materials)}</div>
@@ -424,7 +527,7 @@ function materialsTable(items) {
               <tr class="clickable" data-material-id="${item.id}">
                 <td>
                   <div class="title-cell">${escapeHtml(item.title)}</div>
-                  <div class="meta-line">${escapeHtml(item.summary || "暂无摘要")}</div>
+                  <div class="meta-line">${escapeHtml(item.summary || "-")}</div>
                   <div class="tag-list" style="margin-top:8px">${tagsHtml(item.tags)}</div>
                 </td>
                 <td><span class="tag accent">${escapeHtml(item.type_name || "-")}</span><div class="meta-line">${escapeHtml(item.stage_name || "-")}</div></td>
@@ -474,7 +577,7 @@ async function renderProjects(main) {
         <h1>项目库</h1>
         <p>以客户、行业、业务场景或模拟方案为中心组织项目资料包，不做任务和工时管理。</p>
       </div>
-      <div class="actions"><button class="primary-btn" data-open-project>创建项目</button></div>
+      <div class="actions"><button class="primary-btn" data-open-project>${iconSvg("plus", "btn-icon")}<span>创建项目</span></button></div>
     </div>
     ${projectFilterHtml(filter)}
     <div class="table-wrap">${projectsTable(data.projects)}</div>
@@ -507,7 +610,7 @@ function projectsTable(items) {
           .map(
             (item) => `
               <tr class="clickable" data-project-id="${item.id}">
-                <td><div class="title-cell">${escapeHtml(item.name)}</div><div class="meta-line">${escapeHtml(item.summary || "暂无简介")}</div><div class="tag-list" style="margin-top:8px">${tagsHtml(item.tags)}</div></td>
+                <td><div class="title-cell">${escapeHtml(item.name)}</div><div class="meta-line">${escapeHtml(item.summary || "-")}</div><div class="tag-list" style="margin-top:8px">${tagsHtml(item.tags)}</div></td>
                 <td>${escapeHtml(item.customer || "-")}<div class="meta-line">${escapeHtml(item.industry_name || "-")}</div></td>
                 <td><span class="tag accent">${escapeHtml(item.stage_name || "-")}</span></td>
                 <td><span class="tag warn">${escapeHtml(item.source_type || "-")}</span></td>
@@ -556,7 +659,7 @@ async function renderTemplates(main) {
         <h1>模板库</h1>
         <p>独立管理常用工作模板和标准成果物模板，便于下载复用和持续维护版本。</p>
       </div>
-      <div class="actions"><button class="primary-btn" data-open-template>上传模板</button></div>
+      <div class="actions"><button class="primary-btn" data-open-template>${iconSvg("upload", "btn-icon")}<span>上传模板</span></button></div>
     </div>
     ${templateFilterHtml(filter)}
     <div class="table-wrap">${templatesTable(data.templates)}</div>
@@ -589,7 +692,7 @@ function templatesTable(items) {
           .map(
             (item) => `
               <tr class="clickable" data-template-id="${item.id}">
-                <td><div class="title-cell">${escapeHtml(item.name)}</div><div class="meta-line">${escapeHtml(item.summary || "暂无说明")}</div><div class="tag-list" style="margin-top:8px">${tagsHtml(item.tags)}</div></td>
+                <td><div class="title-cell">${escapeHtml(item.name)}</div><div class="meta-line">${escapeHtml(item.summary || "-")}</div><div class="tag-list" style="margin-top:8px">${tagsHtml(item.tags)}</div></td>
                 <td><span class="tag accent">${escapeHtml(item.category_name || "-")}</span><div class="meta-line">${escapeHtml(item.stage_name || "-")}</div></td>
                 <td>${escapeHtml(item.scenario || "-")}</td>
                 <td>${item.views} 浏览<br />${item.downloads} 下载<br />${item.favorite_count} 收藏</td>
@@ -648,7 +751,6 @@ async function renderUploads(main) {
     <div class="page-head">
       <div>
         <h1>我的上传</h1>
-        <p>区分我上传的资料、我创建的项目和我上传的模板。管理员视图显示全部内容。</p>
       </div>
     </div>
     <div class="tabs" id="uploadTabs">
@@ -751,7 +853,7 @@ function materialFormHtml(material = {}) {
       ${textField("tags", "关键词标签", material.tags || "", { wide: true })}
       ${textareaField("summary", "摘要说明", material.summary || "")}
       ${fileLinkFields(material)}
-      <div class="field wide"><label>${fieldLabel("版本说明")}</label><input name="version_note" value="初始版本" /></div>
+      <div class="field wide"><label>${fieldLabel("版本说明")}</label><input name="version_note" value="" /></div>
       <div class="wide row-actions">
         <button class="secondary-btn" type="button" data-close-modal>取消</button>
         <button class="primary-btn" type="submit">保存资料</button>
@@ -852,7 +954,7 @@ function templateFormHtml(template = {}) {
       ${textField("tags", "关键词标签", template.tags || "", { wide: true })}
       ${textareaField("summary", "摘要说明", template.summary || "")}
       ${fileLinkFields(template)}
-      <div class="field wide"><label>${fieldLabel("版本说明")}</label><input name="version_note" value="初始版本" /></div>
+      <div class="field wide"><label>${fieldLabel("版本说明")}</label><input name="version_note" value="" /></div>
       <div class="wide row-actions">
         <button class="secondary-btn" type="button" data-close-modal>取消</button>
         <button class="primary-btn" type="submit">保存模板</button>
@@ -890,7 +992,7 @@ async function openMaterialDetail(id) {
       <div>
         <h3 class="detail-title">${escapeHtml(item.title)}</h3>
         <div class="tag-list">${tagsHtml(item.tags, true)}</div>
-        <p class="detail-summary">${escapeHtml(item.summary || "暂无摘要")}</p>
+        ${item.summary ? `<p class="detail-summary">${escapeHtml(item.summary)}</p>` : ""}
         <div class="panel">
           <div class="panel-head"><h2>版本列表</h2></div>
           <div class="panel-body">${versionsHtml(item.versions)}</div>
@@ -949,14 +1051,14 @@ async function openProjectDetail(id) {
       <div>
         <h3 class="detail-title">${escapeHtml(item.name)}</h3>
         <div class="tag-list">${tagsHtml(item.tags, true)}</div>
-        <p class="detail-summary">${escapeHtml(item.summary || "暂无简介")}</p>
+        ${item.summary ? `<p class="detail-summary">${escapeHtml(item.summary)}</p>` : ""}
         <div class="panel">
           <div class="panel-head"><h2>项目资料包</h2><button class="secondary-btn" data-add-project-material="${item.id}">添加资料</button></div>
           <div class="panel-body">${projectMaterialsHtml(item.materials)}</div>
         </div>
         <div class="panel" style="margin-top:16px">
           <div class="panel-head"><h2>复盘总结</h2></div>
-          <div class="panel-body"><p class="detail-summary">${escapeHtml(item.review || "暂无复盘总结")}</p></div>
+          <div class="panel-body">${item.review ? `<p class="detail-summary">${escapeHtml(item.review)}</p>` : '<div class="empty">-</div>'}</div>
         </div>
         ${commentsHtml(item.comments)}
         ${commentFormHtml()}
@@ -1014,7 +1116,7 @@ async function openTemplateDetail(id) {
       <div>
         <h3 class="detail-title">${escapeHtml(item.name)}</h3>
         <div class="tag-list">${tagsHtml(item.tags, true)}</div>
-        <p class="detail-summary">${escapeHtml(item.summary || "暂无说明")}</p>
+        ${item.summary ? `<p class="detail-summary">${escapeHtml(item.summary)}</p>` : ""}
         <div class="panel">
           <div class="panel-head"><h2>版本列表</h2></div>
           <div class="panel-body">${versionsHtml(item.versions)}</div>
@@ -1096,7 +1198,7 @@ function versionsHtml(versions) {
         <div class="list-item">
           <div>
             <strong>v${escapeHtml(version.version_no)}</strong>
-            <span>${escapeHtml(version.note || "无说明")} · ${escapeHtml(version.file_name || version.link || "-")} · ${fmtDate(version.created_at)}</span>
+            <span>${escapeHtml(version.note || "-")} · ${escapeHtml(version.file_name || version.link || "-")} · ${fmtDate(version.created_at)}</span>
           </div>
         </div>
       `,
@@ -1223,6 +1325,18 @@ async function renderAdmin(main) {
 
 async function renderAdminUsers(body) {
   const data = await api("/api/users");
+  const statusControl = (user) => {
+    if (user.username === "admin") {
+      return '<span class="status-fixed">固定启用</span>';
+    }
+    return `
+      <label class="status-switch">
+        <input type="checkbox" data-user-active="${user.id}" ${user.status === "active" ? "checked" : ""} />
+        <span class="switch-track"></span>
+        <span>启用</span>
+      </label>
+    `;
+  };
   body.innerHTML = `
     <div class="panel">
       <div class="panel-head"><h2>新增用户</h2></div>
@@ -1231,14 +1345,17 @@ async function renderAdminUsers(body) {
           <input name="username" placeholder="用户名" required />
           <input name="display_name" placeholder="显示名称" required />
           <select name="role"><option value="member">部门成员</option><option value="admin">管理员</option></select>
-          <input name="password" placeholder="初始密码" value="changeme123" />
+          <label class="inline-field">
+            <span>密码</span>
+            <input name="password" value="${DEFAULT_USER_PASSWORD}" />
+          </label>
           <button class="primary-btn" type="submit">新增</button>
         </form>
       </div>
     </div>
     <div class="table-wrap" style="margin-top:16px">
       <table>
-        <thead><tr><th>用户名</th><th>显示名称</th><th>角色</th><th>状态</th><th>创建时间</th><th></th></tr></thead>
+        <thead><tr><th>用户名</th><th>显示名称</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
         <tbody>
           ${data.users
             .map(
@@ -1247,9 +1364,14 @@ async function renderAdminUsers(body) {
                   <td>${escapeHtml(user.username)}</td>
                   <td><input data-user-name="${user.id}" value="${escapeHtml(user.display_name)}" /></td>
                   <td><select data-user-role="${user.id}"><option value="member" ${user.role === "member" ? "selected" : ""}>部门成员</option><option value="admin" ${user.role === "admin" ? "selected" : ""}>管理员</option></select></td>
-                  <td><select data-user-status="${user.id}"><option value="active" ${user.status === "active" ? "selected" : ""}>启用</option><option value="inactive" ${user.status === "inactive" ? "selected" : ""}>停用</option></select></td>
+                  <td>${statusControl(user)}</td>
                   <td>${fmtDate(user.created_at)}</td>
-                  <td><button class="secondary-btn" data-save-user="${user.id}">保存</button></td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="secondary-btn" data-save-user="${user.id}">保存</button>
+                      <button class="danger-btn" data-reset-user-password="${user.id}" data-user-label="${escapeHtml(user.username)}">重置密码</button>
+                    </div>
+                  </td>
                 </tr>
               `,
             )
@@ -1268,17 +1390,45 @@ async function renderAdminUsers(body) {
   body.querySelectorAll("[data-save-user]").forEach((button) => {
     button.addEventListener("click", async () => {
       const id = button.dataset.saveUser;
+      const activeInput = body.querySelector(`[data-user-active="${id}"]`);
       await api(`/api/users/${id}`, {
         method: "PUT",
         body: JSON.stringify({
           display_name: body.querySelector(`[data-user-name="${id}"]`).value,
           role: body.querySelector(`[data-user-role="${id}"]`).value,
-          status: body.querySelector(`[data-user-status="${id}"]`).value,
+          status: activeInput ? (activeInput.checked ? "active" : "inactive") : "active",
         }),
       });
       state.catalogs = await api("/api/catalogs");
       toast("用户已保存");
       renderMain();
+    });
+  });
+  body.querySelectorAll("[data-reset-user-password]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.resetUserPassword;
+      const username = button.dataset.userLabel;
+      const modal = openModal(
+        "重置默认密码",
+        `
+          <p class="detail-summary">确认将用户「${escapeHtml(username)}」的登录密码重置为默认密码「${DEFAULT_USER_PASSWORD}」？</p>
+          <div class="row-actions" style="margin-top:14px">
+            <button class="secondary-btn" type="button" data-close-modal>取消</button>
+            <button class="danger-btn" type="button" data-confirm-reset-user>确认重置</button>
+          </div>
+        `,
+      );
+      modal.backdrop.querySelectorAll("[data-close-modal]").forEach((closeButton) => closeButton.addEventListener("click", modal.close));
+      modal.backdrop.querySelector("[data-confirm-reset-user]").addEventListener("click", async () => {
+        try {
+          await api(`/api/users/${id}`, { method: "PUT", body: JSON.stringify({ password: DEFAULT_USER_PASSWORD }) });
+          modal.close();
+          toast(`用户密码已重置为默认密码 ${DEFAULT_USER_PASSWORD}`);
+          renderMain();
+        } catch (err) {
+          toast(err.message);
+        }
+      });
     });
   });
 }
