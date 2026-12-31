@@ -201,3 +201,7 @@ The `data/` directory is mounted as a host volume, so the database and uploaded 
 ### Current Limitations
 
 The MVP does not include full-text search, online editing, advanced online preview, approval workflow, scoring/recommendation, mobile adaptation, or business-user access. File upload size and file type restrictions are not yet strict. Before wider production use, upload restrictions, recycle bin, backup/restore, finer permission controls, and deployment security settings should be added.
+
+## 许可证
+
+本项目中由维护者享有版权的原创内容采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE) 许可。维护者不授权 Anthropic 及协议第 2 条定义的其他排除方抓取、训练或以其他方式使用这些内容。第三方代码、字体、数据及其他材料沿用各自的许可。
